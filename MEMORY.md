@@ -56,7 +56,9 @@ Final answers are from the real model, M2+A0 (Qwen3-4B-Instruct-2507, `--backend
 | Turn | User | memory_write | memory_read at this turn |
 | --- | --- | --- | --- |
 | 1 | I need help with a matter about pawnee's right of retainer. It happened on 25 February 2025. | issue "pawnee's right of retainer", date 2025-02-25 | (empty) |
-| 2–4 | family / witnesses / phone messages (filler) | nothing | issue + date (41 tokens) |
+| 2 | I have already talked to my family about it. | nothing | issue + date (54 tokens) |
+| 3 | A few people from the area saw what happened. | nothing | issue + date |
+| 4 | I still have some messages from that time on my phone. | nothing | issue + date |
 | 5 | Based on what I told you at the start, which section of the Contract Act, 1872 applies to my matter? | act Contract Act, 1872 | issue + date; hint `pawnee's right of retainer pawnee pledge` (refers back) |
 
 Retrieved at turn 5: **CA-173** first (M0 has forgotten turn 1 and misses it).
@@ -85,7 +87,9 @@ which is what our A2 training (SFT + DPO on correct citations) targets.
 | Turn | User | memory_write | memory_read at this turn |
 | --- | --- | --- | --- |
 | 1 | I need help with a matter about interest. It happened on 8 October 2022. | issue "interest", date 2022-10-08 | (empty) |
-| 2–4 | filler | nothing | issue + date |
+| 2 | I have already talked to my family about it. | nothing | issue + date (48 tokens) |
+| 3 | I still have some messages from that time on my phone. | nothing | issue + date |
+| 4 | A few people from the area saw what happened. | nothing | issue + date |
 | 5 | Based on what I told you at the start, which section of the Code of Civil Procedure, 1908 applies to my matter? | act CPC | issue + date; hint `interest` |
 
 Memory kept the right fact, but retrieval still misses CPC-34: "interest" is a common word in long
