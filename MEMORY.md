@@ -49,7 +49,8 @@ hint is looked up from the corpus index for a section the *user* named; it is no
 
 ## 5. Three example conversations
 Memory columns are copied from the `memory_write` / `memory_read` spans. Retrieval is the fixed BM25.
-**TODO (Colab): replace each "final answer" with the real Qwen answer from the M2+A0 trace (`--backend hf`).**
+Final answers are from the real model, M2+A0 (Qwen3-4B-Instruct-2507, `--backend hf`, seed 13), run with
+`scripts/memory_examples.py`; trace `traces/memory_examples_20261128-192909.jsonl`.
 
 ### Example 1: memory working normally (dev `DEV-T3-0043`, gold `CA-173`)
 | Turn | User | memory_write | memory_read at this turn |
@@ -59,7 +60,9 @@ Memory columns are copied from the `memory_write` / `memory_read` spans. Retriev
 | 5 | Based on what I told you at the start, which section of the Contract Act, 1872 applies to my matter? | act Contract Act, 1872 | issue + date; hint `pawnee's right of retainer pawnee pledge` (refers back) |
 
 Retrieved at turn 5: **CA-173** first (M0 has forgotten turn 1 and misses it).
-Final answer: _TODO from Colab trace_.
+Final answer: "Section 173 of the Contract Act, 1872 applies to the matter as it deals with the pawnee's right of
+retainer, which includes retaining goods pledged for payment of debt, interest, and necessary expenses."
+Citations: CA-173 (correct).
 
 ### Example 2: the user corrects an earlier fact (gold `PPC-379`)
 | Turn | User | memory_write | memory_read at this turn |
@@ -71,7 +74,12 @@ Final answer: _TODO from Colab trace_.
 | 5 | Based on what I told you, which section of the Pakistan Penal Code, 1860 applies, and on what date did it happen? | act PPC | same; hint `theft` |
 
 Retrieved at turn 5: PPC-378, PPC-381A, **PPC-379**. The model sees only the corrected date as valid.
-Final answer: _TODO from Colab trace (should cite PPC-379 and give 5 March 2025)_.
+Final answer (abridged): "...The user only mentioned that someone took the mobile phone from their shop on
+**5 March 2025**. ... While section 378 (theft) may apply in general cases of dishonest removal of property ... the
+applicable section cannot be precisely identified." Citations: PPC-378, PPC-379, PPC-381A; abstain: true.
+The memory did its job: the model used the **corrected** date, not 3 March, and PPC-379 was in its documents.
+The remaining error is the model's own over-caution (E7: said it was not sure when it could have answered),
+which is what our A2 training (SFT + DPO on correct citations) targets.
 
 ### Example 3: a case where our memory still fails (train `TRN-T3-1664`, gold `CPC-34`)
 | Turn | User | memory_write | memory_read at this turn |
@@ -82,6 +90,9 @@ Final answer: _TODO from Colab trace (should cite PPC-379 and give 5 March 2025)
 
 Memory kept the right fact, but retrieval still misses CPC-34: "interest" is a common word in long
 judgments and other sections, so BM25 ranks SHC-137410, SHC-122208, CPC-112 above it (error code E1).
+Final answer (abridged): "The provided documents do not contain sufficient information to identify which section
+of the Code of Civil Procedure, 1908 applies ... the correct section cannot be determined." Citations: CPC-112,
+CPC-116; abstain: true. Without the right document the model at least declined rather than guessing.
 One-word topics are the main remaining failure (7 of 199 train T3s). Other known limits: facts are
 taken only from the user, so "this section" pointing at a section only the bot named is not resolved;
 a correction that names no type of fact (e.g. "Sara borrowed it, not lent") replaces nothing and relies
