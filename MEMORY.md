@@ -41,10 +41,6 @@ threatened → criminal intimidation, guarantor → surety).
 | What is dropped first when it does not fit? | The lowest-scoring facts. Parties, dates and amounts already visible inside a kept sentence are not repeated. |
 | What do we add to `retrieval_hint`, and why? | One section (the earliest if the user says "first", else the best-scoring) with its official corpus title, issues, cases, the Act, and up to 12 legal words from events. **Only when the message refers back** ("this section", "what I told you", "my matter") **or names no law of its own**; a self-contained new question gets no hint, so old facts cannot pull it off-topic. Dates, names and amounts are never added (noise for BM25). Switch: `QA_M2_HINT=on|off` (Step 5 experiment). |
 
-Effect on retrieval (`scripts/m2_retrieval_report.py`, dev, gold evidence reaching the prompt):
-memory-dependent turns **M0 0/40, M2 hint off 0/40, M2 hint on 40/40**; T1/T2/T5 identical in all three;
-memory tokens per graded T3/T4 turn M0 87 vs M2 48.
-
 ## 4. State versus memory
 Retrieved documents, the model's raw output, citations and the citation-check flags stay only in graph
 state and in the trace spans: they are per-turn working data, and storing them would let one wrong answer
