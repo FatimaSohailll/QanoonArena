@@ -50,7 +50,8 @@ hint is looked up from the corpus index for a section the *user* named; it is no
 ## 5. Three example conversations
 Memory columns are copied from the `memory_write` / `memory_read` spans. Retrieval is the fixed BM25.
 Final answers are from the real model, M2+A0 (Qwen3-4B-Instruct-2507, `--backend hf`, seed 13), run with
-`scripts/memory_examples.py`; trace `traces/memory_examples_20261128-192909.jsonl`.
+`scripts/memory_examples.py`. Full trace and readable per-turn log:
+`docs/memory_examples/memory_examples_20261128-192909.jsonl` and `.md`.
 
 ### Example 1: memory working normally (dev `DEV-T3-0043`, gold `CA-173`)
 | Turn | User | memory_write | memory_read at this turn |
