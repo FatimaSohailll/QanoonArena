@@ -31,11 +31,12 @@
 | Item | Value |
 | --- | --- |
 | GPU (e.g. Colab T4 16 GB) | |
-| Training time (wall clock) | |
-| GPU-hours | |
+| Training time (wall clock) | 6.5 hours |
+| GPU-hours | 6.5 hours |
 
 ## Training curves
-<!-- Insert the training loss plot (and the DPO reward-margin plot for A2). -->
+![sft loss](../results/training/loss_sft.png)
+![dpo loss](../results/training/loss_dpo.png)
 
 ## Results on the practice set (mean of 3 seeds)
 | Version | Score | Accuracy | Citation F1 |
