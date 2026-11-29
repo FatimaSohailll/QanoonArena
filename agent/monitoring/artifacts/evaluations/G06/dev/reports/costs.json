@@ -1,0 +1,34 @@
+[
+  {
+    "version": "M0A0",
+    "seeds": [],
+    "score": null,
+    "tokens_per_message": null,
+    "mean_latency_ms": null,
+    "training_gpu_hours": 0.0
+  },
+  {
+    "version": "M2A0",
+    "seeds": [],
+    "score": null,
+    "tokens_per_message": null,
+    "mean_latency_ms": null,
+    "training_gpu_hours": 0.0
+  },
+  {
+    "version": "M0A2",
+    "seeds": [],
+    "score": null,
+    "tokens_per_message": null,
+    "mean_latency_ms": null,
+    "training_gpu_hours": null
+  },
+  {
+    "version": "M2A2",
+    "seeds": [],
+    "score": null,
+    "tokens_per_message": null,
+    "mean_latency_ms": null,
+    "training_gpu_hours": null
+  }
+]
