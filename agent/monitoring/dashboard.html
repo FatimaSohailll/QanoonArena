@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>QanoonArena · Monitoring</title>
+  <style>
+    :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#172c3c;background:#f4f7fa;font-size:16px;--muted:#617383;--line:#e0e7ed;--teal:#087f73;--navy:#112c3e}
+    *{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button,select{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #19b8a5;outline-offset:3px}
+    .layout{display:grid;grid-template-columns:224px minmax(0,1fr);min-height:100vh}.sidebar{background:var(--navy);color:#e8f2f5;padding:30px 22px;display:flex;flex-direction:column;gap:38px}.brand{font-size:1.2rem;font-weight:720;letter-spacing:-.035em;display:flex;align-items:center;gap:10px}.mark{display:grid;place-items:center;background:#1e4855;color:#7aebd3;width:34px;height:36px;border-radius:10px;font:700 1.1rem Georgia,serif}.side-label{font-size:.75rem;font-weight:650;text-transform:uppercase;letter-spacing:.12em;color:#a3bbc7;margin-bottom:12px}.sidebar nav{display:grid;gap:8px}.sidebar a{font-size:.9rem;text-decoration:none;color:#c6d6df;padding:12px 14px;border-radius:8px}.sidebar a:first-child{background:#214656;color:#b1f5e4}.side-note{margin-top:auto;color:#b3c7d1;font-size:.85rem;line-height:1.7;border-top:1px solid #35505e;padding-top:20px}.side-note strong{display:block;color:#edf4f7;font-weight:550}.main{padding:0 38px 30px;max-width:1600px;width:100%;margin:auto}.topbar{min-height:82px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);gap:15px;font-size:.875rem;color:var(--muted)}.top-left{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.dot-divider{color:#a1b2bd}.chip{display:inline-flex;align-items:center;background:#e7f3ee;color:#286a52;border:1px solid #cae3d8;padding:5px 9px;border-radius:6px;font-size:.8rem;font-weight:600}.chip.mock{background:#fff2d8;color:#825407;border-color:#eed8aa}.snapshot{text-align:right;font-size:.8rem;line-height:1.6}.pagehead{display:flex;justify-content:space-between;align-items:center;margin:32px 0 23px;gap:20px}h1{font-size:1.85rem;letter-spacing:-.045em;margin:0 0 9px;font-weight:700}.subtitle{color:var(--muted);margin:0;font-size:.94rem;line-height:1.6}.eyebrow{text-transform:uppercase;letter-spacing:.12em;color:var(--teal);font-size:.75rem;font-weight:750;margin:0 0 9px}.button{border:1px solid #cbd7df;background:white;color:#243d4d;border-radius:7px;padding:10px 14px;font-size:.875rem;font-weight:550;white-space:nowrap}.button:hover{background:#eef5f6;border-color:#8ca9b4}.filters{display:flex;align-items:end;gap:14px;margin:0 0 23px;flex-wrap:wrap}.field{display:grid;gap:7px;font-size:.8rem;font-weight:600;color:#536978}.field select{min-width:145px}.field input{min-width:240px}.field select,.field input{padding:10px 36px 10px 12px;border:1px solid #cfdae2;background:#fff;color:#1a3545;border-radius:7px;min-height:41px;font-size:.875rem}.field select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23536978' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}.filter-note{color:var(--muted);font-size:.8rem;margin:0 0 10px auto}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:23px}.card,.panel{background:white;border:1px solid var(--line);border-radius:11px}.card{padding:20px}.stat-label{font-size:.85rem;color:#536978}.stat-value{font-size:1.8rem;font-weight:650;letter-spacing:-.04em;margin:12px 0 7px}.stat-detail{color:var(--muted);font-size:.8rem}.panel{margin-bottom:22px;overflow:hidden}.panelhead{padding:21px 24px 17px;display:flex;justify-content:space-between;gap:12px;align-items:center}.panel h2{font-size:1.05rem;margin:0 0 6px;letter-spacing:-.02em}.panelhead p,.panel-note{margin:0;color:var(--muted);font-size:.8rem;line-height:1.6}.panel-note{padding:13px 24px;background:#f9fbfc;border-top:1px solid var(--line)}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;text-align:left;font-size:.875rem;white-space:nowrap}th{color:#5b7180;font-size:.78rem;font-weight:600;background:#f8fafc;border-block:1px solid var(--line);padding:13px 20px}td{padding:17px 20px;border-bottom:1px solid #edf1f4;font-variant-numeric:tabular-nums}tr:last-child td{border-bottom:0}th:first-child,td:first-child{padding-left:24px}.version{font-weight:700;display:flex;gap:10px;align-items:center}.swatch{width:8px;height:25px;border-radius:3px;flex-shrink:0}.version-note{font-size:.75rem;font-weight:450;color:var(--muted);margin-top:4px}.badge{display:inline-block;padding:5px 8px;border-radius:5px;font-size:.75rem;font-weight:600;background:#edf1f5;color:#617383}.badge.good{color:#1e725c;background:#e5f3ec}.badge.warn{color:#8e5c09;background:#fff1d7}.muted{color:var(--muted)}.chart{padding:8px 24px 25px;display:grid;gap:19px}.chart-row{display:grid;grid-template-columns:72px minmax(0,1fr) 115px;gap:14px;align-items:center;font-size:.85rem}.bar-track{height:28px;background:#f2f5f8;border-radius:5px;overflow:hidden}.bar{height:100%;border-radius:5px;min-width:0;transition:width .2s}.chart-value{text-align:right;color:#566c7b;font-variant-numeric:tabular-nums}.metric-select{border:1px solid #cfdae2;border-radius:6px;background:white;padding:8px;font-size:.85rem;max-width:190px}.notice{background:#edf7f5;color:#32645e;border:1px solid #cee6df;border-radius:8px;padding:14px 17px;font-size:.85rem;line-height:1.7;margin-bottom:22px}.notice:empty{display:none}.empty{padding:32px 24px 37px;text-align:center;color:#617383;font-size:.875rem;line-height:1.8}.empty strong{color:#2b4757;display:block;font-size:1rem;margin-bottom:4px}.trace-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.trace-row{cursor:pointer}.trace-row:hover,.trace-row[aria-selected="true"]{background:#f0f8f6}.trace-row:focus-visible{outline:2px solid var(--teal);outline-offset:-3px}.trace-button{border:0;background:none;padding:0;color:#087f73;text-decoration:underline;text-underline-offset:3px;font-size:inherit;text-align:left}.trace-name{max-width:250px;white-space:normal;overflow-wrap:anywhere}.trace-details{padding:20px 24px;border-top:1px solid var(--line);background:#fbfcfd}.trace-details h3{font-size:.95rem;margin:0 0 14px}.trace-details .answer{white-space:pre-wrap;font-size:.9rem;line-height:1.8;background:white;border:1px solid var(--line);border-radius:7px;padding:15px;overflow-wrap:anywhere}.detail-label{color:#536978;font-size:.8rem;font-weight:650;margin:16px 0 8px}pre{font-size:.8rem;background:#eef3f6;border-radius:6px;padding:14px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto;line-height:1.7}details{margin-top:15px}summary{cursor:pointer;font-size:.85rem;color:#345568}.pagination{padding:14px 24px;border-top:1px solid var(--line);display:flex;align-items:center;gap:10px;font-size:.8rem;color:var(--muted)}.pagination span{margin-right:auto}.pagination button{padding:7px 11px}.pagination button:disabled{opacity:.4;cursor:default}.footer{font-size:.8rem;color:var(--muted);display:flex;justify-content:space-between;gap:15px;line-height:1.8;padding:0 2px}noscript{display:block;padding:24px;background:#fff1d7}.model{overflow-wrap:anywhere}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}[hidden]{display:none!important}
+    @media(min-width:1400px){.main{padding-inline:48px}}@media(max-width:1100px){.layout{grid-template-columns:185px minmax(0,1fr)}.sidebar{padding-inline:17px}.main{padding-inline:23px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.brand{font-size:1rem}.filter-note{margin-left:0;flex-basis:100%}}@media(max-width:760px){.layout{display:block}.sidebar{padding:16px 20px;display:flex;flex-direction:row;align-items:center;gap:20px}.sidebar nav{display:flex;gap:5px;margin-left:auto}.sidebar nav a{padding:8px}.sidebar .side-label,.side-note{display:none}.main{padding:0 17px 24px}.topbar{min-height:68px}.snapshot{font-size:.75rem}.pagehead{align-items:start;margin-top:25px}h1{font-size:1.55rem}.subtitle{font-size:.875rem}.pagehead .button{padding:9px;font-size:.8rem}.stats{gap:10px}.card{padding:15px}.stat-value{font-size:1.55rem}.panelhead{padding:18px;align-items:start}.panel-note{padding-inline:18px}.chart{padding-inline:18px}.chart-row{grid-template-columns:65px minmax(0,1fr) 91px;gap:10px;font-size:.8rem}.field input{min-width:0;width:100%}.field select{min-width:130px}.filters{gap:10px}.trace-tools{width:100%}.trace-tools .field{flex:1}.footer{flex-direction:column;gap:4px}.top-left{gap:6px}.trace-head{flex-wrap:wrap}}
+  </style>
+</head>
+<body>
+<noscript>Enable JavaScript to filter and inspect the recorded monitoring data.</noscript>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><span class="mark" aria-hidden="true">Q</span> QanoonArena</div>
+    <div><div class="side-label">Workspace</div><nav aria-label="Dashboard sections"><a href="#overview">Overview</a><a href="#traces">Traces</a></nav></div>
+    <div class="side-note"><strong>AI-4016 · Assignment 3</strong>Step 4 monitoring<br>Fact memory + SFT / DPO</div>
+  </aside>
+  <main class="main" id="overview">
+    <div class="topbar"><div class="top-left"><strong id="group"></strong><span class="dot-divider">/</span><span>Monitoring</span><span class="chip" id="backend"></span></div><div class="snapshot">Local snapshot<br><time id="generated"></time></div></div>
+    <header class="pagehead"><div><p class="eyebrow">Experiment observability</p><h1>Four versions. One view.</h1><p class="subtitle">Compare quality, cost, and citation grounding across your chatbot runs.</p></div><button class="button" id="export" type="button">Export comparison</button></header>
+    <div class="filters"><label class="field">Seed<select id="seed"><option value="all">All configured seeds</option></select></label><label class="field">Question type<select id="type"><option value="all">All question types</option><option>T1</option><option>T2</option><option>T3</option><option>T4</option><option>T5</option></select></label><p class="filter-note" id="dataset"></p></div>
+    <div class="notice" id="notice" role="status"></div>
+    <section class="stats" aria-label="Run statistics" aria-live="polite">
+      <div class="card"><div class="stat-label">Recorded messages</div><div class="stat-value" id="messages">—</div><div class="stat-detail" id="messages-note">Successful turns</div></div>
+      <div class="card"><div class="stat-label">Mean tokens / message</div><div class="stat-value" id="tokens">—</div><div class="stat-detail">Prompt + completion tokens</div></div>
+      <div class="card"><div class="stat-label">Mean latency</div><div class="stat-value" id="latency">—</div><div class="stat-detail">Elapsed time per message</div></div>
+      <div class="card"><div class="stat-label">Wrong-citation rate</div><div class="stat-value" id="citations">—</div><div class="stat-detail" id="citations-note">Checked against retrieved documents</div></div>
+    </section>
+    <section class="panel" aria-labelledby="comparison-title"><div class="panelhead"><div><h2 id="comparison-title">Version comparison</h2><p>The baseline, fact memory, and trained adapter combinations.</p></div><span class="badge">4 versions</span></div><div class="table-wrap"><table><caption class="sr-only">Quality, tokens, latency, and citation grounding by chatbot version</caption><thead><tr><th scope="col">Version</th><th scope="col">Status</th><th scope="col">Score / 100</th><th scope="col">Tokens / message</th><th scope="col">Latency</th><th scope="col">Wrong citations</th></tr></thead><tbody id="comparison"></tbody></table></div><p class="panel-note">Scores average the latest saved full regression score per selected seed. Message filters affect tokens, latency, and citation rates; they do not rescore conversations.</p></section>
+    <section class="panel" aria-labelledby="chart-title"><div class="panelhead"><div><h2 id="chart-title">Compare a metric</h2><p id="chart-description">Select a measure to compare the four versions.</p></div><label><span class="sr-only">Chart metric</span><select class="metric-select" id="metric"><option value="score">Regression score</option><option value="tokens">Tokens per message</option><option value="latency">Mean latency</option><option value="rate">Wrong-citation rate</option></select></label></div><div class="chart" id="chart" role="img" aria-label="Version metric comparison"></div></section>
+    <section class="panel" id="traces" aria-labelledby="traces-title"><div class="panelhead trace-head"><div><h2 id="traces-title">Message traces</h2><p>Select a message to inspect its answer, memory, and retrieved documents.</p></div><div class="trace-tools"><label class="field"><span class="sr-only">Filter traces by version</span><select id="version"><option value="all">All versions</option></select></label><label class="field"><span class="sr-only">Search questions and answers</span><input id="search" type="search" placeholder="Search questions and answers"></label></div></div><div class="table-wrap"><table id="trace-table"><caption class="sr-only">Recorded message traces; select a question ID to inspect details</caption><thead><tr><th scope="col">Question ID</th><th scope="col">Version</th><th scope="col">Type / seed</th><th scope="col">Tokens</th><th scope="col">Latency</th><th scope="col">Citations</th></tr></thead><tbody id="trace-list"></tbody></table></div><div class="empty" id="trace-empty" hidden></div><div class="pagination" id="pagination"><span id="page-label"></span><button class="button" id="previous" type="button">Previous</button><button class="button" id="next" type="button">Next</button></div><div class="trace-details" id="trace-details" hidden></div></section>
+    <footer class="footer"><span class="model" id="model"></span><span>Generated from local records · No model calls</span></footer>
+  </main>
+</div>
+<script id="monitoring-data" type="application/json">__MONITORING_DATA__</script>
+<script>
+"use strict";
+const data = JSON.parse(document.getElementById("monitoring-data").textContent);
+const $ = id => document.getElementById(id);
+const colors = ["#087f73", "#3b73b9", "#9163b5", "#c38135"];
+const descriptions = {M0A0:"Window memory · Base model",M2A0:"Fact memory · Base model",M0A2:"Window memory · SFT + DPO",M2A2:"Fact memory · SFT + DPO"};
+const format = (n,d=1) => n === null || !Number.isFinite(n) ? "—" : n.toLocaleString(undefined,{maximumFractionDigits:d,minimumFractionDigits:d});
+const mean = a => a.length ? a.reduce((x,y)=>x+y,0)/a.length : null;
+const totalTokens = r => r.prompt_tokens + r.completion_tokens;
+function element(tag, text, cls) { const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e; }
+function selectedSeed(r) {return $("seed").value === "all" || String(r.seed)===$("seed").value;}
+function selectedType(r) {return $("type").value === "all" || r.question_type===$("type").value;}
+function rows() {return data.traces.filter(r=>selectedSeed(r)&&selectedType(r));}
+let aggregates=[],page=0,selected=null;
+const perPage=12;
+$("group").textContent=data.group;
+$("backend").textContent=data.backend==="mock"?"Mock · development only":"HF · recorded results";
+$("backend").classList.toggle("mock",data.backend==="mock");
+$("generated").dateTime=data.generated_at;
+$("generated").textContent=new Date(data.generated_at).toLocaleString();
+$("dataset").textContent=`Question set: ${data.split}${data.split==="smoke"?" (temporary)":""}`;
+$("model").textContent=`Backbone: ${data.model}`;
+data.seeds.forEach(seed=>{const o=element("option",String(seed));o.value=String(seed);$("seed").append(o);});
+data.versions.forEach(v=>{const o=element("option",v);o.value=v;$("version").append(o);});
+function metricValue(a,metric) {if(metric==="score")return a.score===null?(a.hasRun?"Not scored":"Not run"):format(a.score,2);if(!a.count)return a.hasRun?"No matches":"Not run";if(metric==="tokens")return format(a.tokens);if(metric==="latency")return `${format(a.latency)} ms`;return a.rate===null?"n/a (no citations)":`${format(a.rate*100,2)}%`;}
+function update() {
+  const filtered=rows(),ok=filtered.filter(r=>r.status==="ok"),failures=filtered.length-ok.length;
+  const cited=ok.reduce((n,r)=>n+r.cited_sections.length,0),bad=ok.reduce((n,r)=>n+r.wrong_citations.length,0);
+  $("messages").textContent=String(ok.length);
+  $("messages-note").textContent=`${new Set(ok.map(r=>r.version)).size} of 4 versions with matching turns`;
+  $("tokens").textContent=format(mean(ok.map(totalTokens)));
+  $("latency").textContent=ok.length?`${format(mean(ok.map(r=>r.latency_ms)))} ms`:"—";
+  $("citations").textContent=cited?`${format(bad/cited*100,2)}%`:"—";
+  $("citations-note").textContent=cited?`${bad} unsupported / ${cited} cited sections`:"No cited sections recorded";
+  $("notice").textContent=!data.traces.length?"No runs recorded yet. This dashboard will show your results after you run the tracer or regression scripts and regenerate the page.":failures?`${failures} failed message${failures===1?"":"s"} in this selection. Failed messages appear below and are excluded from metric averages.`:!ok.length?"No successful messages match these filters. Try another seed or question type.":"";
+  aggregates=data.versions.map(version=>{
+    const messages=ok.filter(r=>r.version===version);
+    const scoreRows=data.scores.filter(r=>r.version===version&&selectedSeed(r));
+    const hasRun=data.traces.some(r=>r.version===version&&r.status==="ok"&&selectedSeed(r));
+    const count=messages.length, citations=messages.reduce((n,r)=>n+r.cited_sections.length,0);
+    return {version,hasRun,count,score:hasRun?mean(scoreRows.map(r=>r.score)):null,
+      tokens:mean(messages.map(totalTokens)),latency:mean(messages.map(r=>r.latency_ms)),
+      rate:citations?messages.reduce((n,r)=>n+r.wrong_citations.length,0)/citations:null};
+  });
+  $("comparison").replaceChildren();
+  aggregates.forEach((a,i)=>{
+    const tr=element("tr"),vtd=element("td"),vbox=element("div",undefined,"version"),swatch=element("span",undefined,"swatch");swatch.style.background=colors[i];
+    const name=element("div",a.version);name.append(element("div",descriptions[a.version],"version-note"));vbox.append(swatch,name);vtd.append(vbox);tr.append(vtd);
+    const status=element("td");status.append(element("span",a.hasRun?"Recorded":"Not run",`badge${a.hasRun?" good":""}`));tr.append(status);
+    ["score","tokens","latency","rate"].forEach(metric=>tr.append(element("td",metricValue(a,metric),a[metric]===null?"muted":"")));
+    $("comparison").append(tr);
+  });
+  renderChart();page=0;selected=null;renderTraces();
+}
+function renderChart() {
+  const metric=$("metric").value,values=aggregates.map(a=>a[metric]);
+  const max=metric==="score"?100:Math.max(...values.filter(v=>v!==null),1);
+  const summary=[];$("chart").replaceChildren();
+  aggregates.forEach((a,i)=>{
+    const row=element("div",undefined,"chart-row"),track=element("div",undefined,"bar-track"),bar=element("div",undefined,"bar");
+    bar.style.background=colors[i];bar.style.width=`${values[i]===null?0:Math.max(0,Math.min(100,values[i]/max*100))}%`;
+    track.append(bar);row.append(element("span",a.version),track,element("span",metricValue(a,metric),"chart-value"));$("chart").append(row);summary.push(`${a.version}: ${metricValue(a,metric)}`);
+  });
+  $("chart").setAttribute("aria-label",summary.join("; "));
+}
+function answerText(r) {return r.final_answer&&typeof r.final_answer==="object"?r.final_answer.answer||"":String(r.final_answer||"");}
+function traceRows() {
+  const query=$("search").value.trim().toLocaleLowerCase();
+  return rows().filter(r=>($("version").value==="all"||r.version===$("version").value)&&
+    (!query||`${r.question_id} ${r.user_message||""} ${answerText(r)}`.toLocaleLowerCase().includes(query)))
+    .sort((a,b)=>(b.timestamp_ms||0)-(a.timestamp_ms||0));
+}
+function renderTraces() {
+  const traces=traceRows(),lastPage=Math.max(0,Math.ceil(traces.length/perPage)-1);page=Math.min(page,lastPage);
+  $("trace-list").replaceChildren();$("trace-details").hidden=true;
+  $("trace-table").hidden=!traces.length;$("pagination").hidden=!traces.length;$("trace-empty").hidden=Boolean(traces.length);
+  if(!traces.length){$("trace-empty").replaceChildren(element("strong",data.traces.length?"No matching traces":"Your traces will appear here"),element("span",data.traces.length?"Adjust the filters or search to find a message.":"No answers, scores, or citations have been generated for this dashboard."));}
+  traces.slice(page*perPage,(page+1)*perPage).forEach(r=>{
+    const tr=element("tr",undefined,"trace-row");tr.setAttribute("aria-selected",String(selected===r.trace_id));
+    const td=element("td",undefined,"trace-name"),button=element("button",r.question_id,"trace-button");button.type="button";button.addEventListener("click",()=>inspectTrace(r));td.append(button);tr.append(td);
+    tr.append(element("td",r.version),element("td",`${r.question_type} / ${r.seed}`),element("td",r.status==="ok"?format(totalTokens(r),0):"—"),element("td",r.latency_ms===null?"—":`${format(r.latency_ms)} ms`));
+    const cell=element("td"),bad=r.wrong_citations.length;
+    cell.append(element("span",r.status!=="ok"?"Failed":bad?`${bad} unsupported`:r.cited_sections.length?"Present in docs":"No citations",`badge${r.status!=="ok"||bad?" warn":r.cited_sections.length?" good":""}`));tr.append(cell);
+    tr.addEventListener("click",e=>{if(e.target!==button)inspectTrace(r);});$("trace-list").append(tr);
+  });
+  $("page-label").textContent=`${traces.length?`${page*perPage+1}–${Math.min((page+1)*perPage,traces.length)} of ${traces.length}`:"0"} messages`;
+  $("previous").disabled=page===0;$("next").disabled=page===lastPage;
+  if(selected){const r=traces.find(r=>r.trace_id===selected);if(r)inspectTrace(r);}
+}
+function inspectTrace(r) {
+  selected=r.trace_id;const box=$("trace-details");box.hidden=false;box.replaceChildren(element("h3",`${r.question_id} · ${r.version}`));
+  function detail(label,text){box.append(element("p",label,"detail-label"),element("div",text,"answer"));}
+  detail("Question",r.user_message||"Not recorded");detail("Final answer",answerText(r)||(r.status!=="ok"?`Message failed: ${r.error||"unknown error"}`:"No answer recorded"));
+  detail("Cited sections",r.cited_sections.length?r.cited_sections.join(", "):"None");
+  if(r.wrong_citations.length)detail("Citations absent from retrieved documents",r.wrong_citations.join(", "));
+  for(const [label,value] of [["Runtime citation policy flags",r.cite_flags||"Not recorded in this trace"],["Memory read output",r.memory_read_output],["Retrieved document IDs",r.retrieved_document_ids],["Retrieved document text",r.retrieved_documents]]){
+    const details=element("details");details.append(element("summary",label),element("pre",JSON.stringify(value,null,2)));box.append(details);
+  }
+  box.append(element("p",`Trace ID: ${r.trace_id}`,"panel-note"));
+  document.querySelectorAll(".trace-row").forEach(row=>row.setAttribute("aria-selected",String(row.querySelector("button").textContent===r.question_id&&row.children[1].textContent===r.version)));
+}
+$("seed").addEventListener("change",update);$("type").addEventListener("change",update);$("metric").addEventListener("change",renderChart);
+for(const id of ["version","search"])$(id).addEventListener(id==="search"?"input":"change",()=>{page=0;selected=null;renderTraces();});
+$("previous").addEventListener("click",()=>{page--;selected=null;renderTraces();});$("next").addEventListener("click",()=>{page++;selected=null;renderTraces();});
+$("export").addEventListener("click",()=>{
+  const cells=[ ["Version","Status","Score","Mean tokens/message","Mean latency (ms)","Wrong-citation rate"],...aggregates.map(a=>[a.version,a.hasRun?"recorded":"not run",...['score','tokens','latency','rate'].map(k=>a[k]===null?"":a[k])])];
+  const csv=cells.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(",")).join("\r\n");
+  const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));const a=element("a");a.href=url;a.download=`${data.group}_${data.backend}_${data.split}_comparison.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+update();
+</script>
+</body>
+</html>
