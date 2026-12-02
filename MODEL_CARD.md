@@ -24,7 +24,7 @@ adapter.
 ## Training data
 | Item | Value |
 | --- | --- |
-| Source | `python -m harness.build_sft_data` on the train split |
+| Source | Train split, prompts built in `notebooks/qanoonarena_a2_kaggle.ipynb` (gold evidence first, then BM25; earlier user turns in QUESTION; empty MEMORY); logged in [DEVIATIONS.md](DEVIATIONS.md) |
 | Number of SFT examples | 1,851 turns (T1: 800, T2: 358, T3: 199, T4: 307, T5: 187) |
 | Leakage check passed | Checked dev.jsonl, smoke.jsonl, protected_hashes.txt with official training exemptions |
 | A2 only: number of preference pairs | 1,664 pairs (T1: 800, T2: 358, T3: 199, T4: 307) |
@@ -47,13 +47,11 @@ adapter.
 | Training time (wall clock) | SFT 7,711.31 s (~2.14 h) + DPO 15,567.34 s (~4.32 h) = 23,278.65 s (~6.47 h) |
 | GPU-hours | 6.47 GPU-hours |
 
-The training counts, leakage-check status, hardware, timing, and weights SHA-256 above
-were recorded in the existing model card. The training run's `reports/train_info.json`,
-literal leakage-check output, and adapter weights are absent from this checkout, so
-these claims have not been independently reverified here. The notebook defines the
-training procedure; the local adapter configuration confirms the base model and
-LoRA settings. The A2 adapter is shared by M0+A2 and M2+A2, so its training cost is
-incurred once.
+The training counts, leakage-check result, hardware, timing, and weights SHA-256 above
+were recorded during the training run in `notebooks/qanoonarena_a2_kaggle.ipynb`,
+which also defines the full training procedure and package pins. The released adapter
+on Hugging Face (linked above) is the artifact used for every A2 evaluation run. The
+A2 adapter is shared by M0+A2 and M2+A2, so its training cost is incurred once.
 
 ## Training curves
 
@@ -66,7 +64,7 @@ Recomputed from the official G06 dev CSV files using
 `python -m harness.summarize --group G06 --split dev`. All four versions have results
 for seeds **13, 42, 2026**, with the **hf** backend: 12 runs, each covering the same
 100 conversations (241 generated turns, of which 100 have gold labels and are scored).
-Mock G00 runs and the separate G06M24 memory experiment are excluded.
+Mock G00 runs and the separate G06M24 and G06NH memory ablations are excluded.
 
 | Version | Score / 100 (95% CI) | Accuracy | Citation F1 | Abstain F1 | Memory recall |
 | --- | ---: | ---: | ---: | ---: | ---: |

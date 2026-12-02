@@ -1,0 +1,262 @@
+% =====================================================================
+% QanoonArena - AI-4016 Assignment 3 - Step 6 paper section, Group G06
+% Built from harness/paper/section_template.tex (headings, tables and macros kept).
+% Every number comes from the committed results/ files (harness.summarize, dev split,
+% seeds 13/42/2026), the dev trace bundle (submission/G06_traces_dev.jsonl.gz) or
+% MODEL_CARD.md, plus ERRORS.csv and the G06NH hint-off runs. Red [TODO] marks the
+% parts only the group can fill in. Limit: 3 pages plus appendix.
+% Compile: pdflatex section.tex
+% =====================================================================
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}          % Times
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+
+% ---- fill these in ---------------------------------------------------
+\newcommand{\groupid}{G06}
+\newcommand{\memtype}{M2 (structured fact memory)}
+\newcommand{\traintype}{A2 (QLoRA SFT + DPO)}
+\newcommand{\members}{Fatima Sohail (i230633), Menahil Ahmad (i230546), Hassan Javaid (i230037)}
+% ----------------------------------------------------------------------
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+\title{QanoonArena: \memtype{} with \traintype{}\\[2pt]\large Group \groupid{}}
+\author{\members}
+\date{AI-4016 Agentic AI, Fall 2026, FAST-NUCES Islamabad}
+
+\begin{document}
+\maketitle
+
+\section{Method}
+\label{sec:\groupid-method}
+
+\subsection{Memory}
+M2 keeps, per conversation, a table of typed facts taken \emph{only from the user's messages}. It is
+rule-based (no model calls) and implemented in \texttt{agent/memory/m2\_facts.py} as two graph nodes,
+\texttt{memory\_read} before retrieval and \texttt{memory\_write} after the answer; \texttt{-{}-memory M0}
+switches it off.
+
+\paragraph{What is stored.} Each fact is \{type, value, turn, search terms, corpus id, superseded\}
+with a fixed importance: section, Act, legal issue and correction 1.0; case and event 0.9; date 0.8;
+party and amount 0.6. Sections are resolved to corpus ids (``section 108 of the Transfer of Property
+Act'' $\rightarrow$ \texttt{TPA-108}; a bare ``section 34'' uses the last Act named); laws outside the
+corpus are kept without an id; dates are normalised to \texttt{YYYY-MM-DD}. An \emph{event} is a user
+sentence with legal words (vocabulary from the corpus's section titles plus about 30 everyday mappings
+such as stole $\rightarrow$ theft).
+
+\paragraph{Write policy.} After every answer the facts in the user's message are added (exact
+duplicates skipped). Never written: the bot's answer and citations, retrieved documents, tool outputs,
+style requests and chit-chat. A message is a \emph{correction} if it has a strong marker
+(``correction'', ``I meant'') or a weak one (``sorry'', ``actually'') together with a fact or a
+``not \ldots'' phrase. The corrected fact (the value after ``not'', else the latest fact of that type)
+is marked superseded: kept in the trace, never read back; the correction sentence is stored with
+importance 1.0.
+
+\paragraph{Read policy.} Active facts are scored
+$0.5\cdot\mathrm{relevance} + 0.2\cdot\mathrm{recency} + 0.3\cdot\mathrm{importance}$ (relevance: share
+of the fact's search words in the new message; recency $0.85^{\Delta t}$, $\Delta t$ in turns).
+Corrections come first, then the best facts until 12 facts or the 768-token budget; section ids the
+user named count as seen documents for the citation check.
+
+\paragraph{Retrieval hint.} When the message refers back (``this section'', ``what I told you'') or
+names no law of its own, M2 adds one remembered section with its corpus title, legal issues, case names
+and up to 12 legal words (never dates, names or amounts) to the fixed BM25 query;
+\texttt{QA\_M2\_HINT=off} disables it.
+
+\subsection{Training}
+\textbf{Data.} SFT used all 1,851 gold training turns (T1 800, T2 358, T3 199, T4 307, T5 187; limit
+2,000). Each prompt has the fixed system prompt, the gold evidence followed by the configured BM25
+documents, the earlier user turns as a transcript inside the question, and an empty MEMORY field; the
+target is the gold JSON answer. The leakage check (dev, smoke, protected hashes) found no overlap
+beyond the harness-exempt shared templates. \textbf{DPO pairs.} 1,664 pairs, one per answerable T1--T4 turn: \emph{chosen} is
+the gold answer; \emph{rejected} is the same answer with its citation replaced, alternately by a real
+but non-supporting section from another Act (832) or a section that does not exist (832).
+\textbf{Settings} (as in \texttt{config.yaml}): Qwen3-4B-Instruct-2507 in 4 bit, LoRA $r=16$,
+$\alpha=32$, dropout 0.05 on all attention and MLP projections, 2 epochs, maximum length 2048, seed 13;
+SFT learning rate $2\times10^{-4}$; DPO $\beta=0.1$, learning rate $5\times10^{-5}$, frozen SFT adapter
+as reference; batch 1 $\times$ 8 accumulation, paged AdamW 8-bit, cosine, 3\% warm-up; Unsloth and TRL
+on one T4. Adapter: \url{https://huggingface.co/menaIsTrying/qanoonarena-A2-G6}.
+
+\subsection{Citation monitor}
+\texttt{cite\_check} \emph{flags} a citation whose id is not in the corpus or was not among the
+documents seen that turn (retrieved plus memory). It records the flag in the trace but changes nothing:
+dropping would hide a bad reference while keeping the claim, and blocking would add wrong refusals (E7).
+
+\section{Results}
+\label{sec:\groupid-results}
+
+\begin{table}[ht]
+\centering\small
+\caption{Four versions of group \groupid{} on the practice set (mean of 3 seeds, 95\% CI).}
+\label{tab:\groupid-main}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccccr}
+\toprule
+Version & Score & Accuracy & Citation F1 & Abstain F1 & Memory recall & Tokens/turn \\
+\midrule
+M0+A0 & 62.36 [55.08, 69.36] & 0.65 [0.56, 0.74] & 0.52 [0.42, 0.63] & 0.62 [0.46, 0.74] & 0.33 [0.20, 0.46] & 1697 \\
+M2+A0 & 91.22 [86.52, 95.31] & 0.86 [0.79, 0.93] & 0.93 [0.88, 0.98] & 0.97 [0.91, 1.00] & 0.85 [0.73, 0.95] & 1384 \\
+M0+A2 & 57.14 [50.12, 64.13] & 0.57 [0.47, 0.67] & 0.47 [0.36, 0.58] & 0.64 [0.49, 0.76] & 0.21 [0.10, 0.35] & 1620 \\
+M2+A2 & 91.09 [86.55, 94.94] & 0.85 [0.78, 0.92] & 0.89 [0.82, 0.96] & 1.00 [1.00, 1.00] & 0.90 [0.79, 0.98] & 1362 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Effects} (Table~\ref{tab:\groupid-main}; 95\% bootstrap CIs over conversations). Memory effect: +31.48 [+25.34, +37.61] points. Training effect: $-$2.59
+[$-$7.26, +2.15] points. Interaction: +4.99 [$-$2.50, +12.93] points. Only memory is a clear effect:
+without it the baseline forgets turn~1 and wrongly refuses about 23 turns per run, while M2 raises T3
+accuracy from 0.28 to 0.95 and T4 from 0.37 to 0.75 (Table~\ref{tab:\groupid-family}). Training is
+within noise overall and does not add up with memory: with M2 it helps T4 (0.75 $\rightarrow$ 0.90) and
+abstention (F1 0.97 $\rightarrow$ 1.00), but it lowers T2 from 0.75 to 0.55 with or without memory and
+lowers T3/T4 without memory; the positive interaction is not significant.
+
+\begin{table}[ht]
+\centering\small
+\caption{Ablation inside the memory variant (practice set, A0).}
+\label{tab:\groupid-ablation}
+\begin{tabular}{lccc}
+\toprule
+Setting & Score & Memory recall & Tokens/turn \\
+\midrule
+Default: hint on, at most 12 facts (3 seeds) & 91.22 & 0.85 & 1384 \\
+Fact cap 24 (\texttt{QA\_M2\_MAX\_FACTS=24}, seed 13 only) & 90.97 & 0.85 & 1383 \\
+Retrieval hint off (\texttt{QA\_M2\_HINT=off}, 3 seeds) & 51.24 & 0.03 & 1583 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Raising the fact cap to 24 changed nothing (same answers as the default seed-13 run, 90.97): no practice conversation
+held more than 4 active facts, so the cap never binds. Switching the retrieval hint off is decisive: the
+score falls to 51.24 [44.45, 57.91], below the M0+A0 baseline (T3 0.05, T4 0.00, about 34 wrong
+refusals per run). Memory still holds the fact (59 tokens on T3/T4), but BM25 sees only the new message
+(e.g.\ ``Has this section been amended?''), so the section is not retrieved and the model refuses.
+Memory helps only when it also steers retrieval.
+
+\paragraph{Cost} (Table~\ref{tab:\groupid-cost}). M2 cuts tokens per message by 18\% (1697
+$\rightarrow$ 1384 with A0). The A2 adapter took 6.47 T4 GPU-hours (SFT 2.14\,h + DPO 4.32\,h), shared
+by both A2 versions, and raises p95 latency (29--34\,s vs.\ 22\,s), likely from the unmerged LoRA layers.
+
+\section{Analysis}
+\label{sec:\groupid-analysis}
+
+\begin{table}[ht]
+\centering\small
+\caption{Labelled failures per version (codes E1 to E8, from \texttt{ERRORS.csv}).}
+\label{tab:\groupid-errors}
+\begin{tabular}{lcccccccc}
+\toprule
+Version & E1 & E2 & E3 & E4 & E5 & E6 & E7 & E8 \\
+\midrule
+M0+A0 & 8 & 1 & 5 & 0 & 0 & 1 & 0 & 0 \\
+M2+A0 & 2 & 6 & 0 & 0 & 3 & 2 & 0 & 2 \\
+M0+A2 & 1 & 0 & 13 & 0 & 0 & 0 & 0 & 1 \\
+M2+A2 & 2 & 3 & 0 & 0 & 9 & 0 & 0 & 1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Ungrounded citations fall from 9\% of M0+A0 turns to 2.7\% (M2+A0), 1\% (M0+A2) and 0 (M2+A2): both
+DPO and memory context reduce made-up references. The 60 labelled turns (Table~\ref{tab:\groupid-errors};
+15 per version, 5 per seed, a balanced sample rather than failure rates) show the shift. Without memory
+E3 dominates (18 of 30 M0 rows, each with E1: the turn-1 fact has left the window). With M2, E3
+disappears and failures move to the answer: E2 (older amendment reported as latest, 9) and E5 (retrieved
+but non-supporting citation, 12, 9 with A2). No E4 occurred; the E8 cases (4) are malformed JSON.
+
+\paragraph{Success trace (DEV-T4-0066, M2+A2, seed 13).} Turn~1, ``I am preparing a case note on
+section 5 of the Transfer of Property Act, 1882'': \texttt{memory\_write} stores the Act and
+\texttt{TPA-5}; filler turns 2--3 write nothing. Turn~4, ``Has this section been amended? Which law made
+the most recent change, and in which year?'': \texttt{memory\_read} returns one 48-token fact
+(``provision named: section 5 \ldots\ [TPA-5]'') and adds the section and its title to the query;
+\texttt{TPA-5} ranks first and the answer, ``Subs.\ and ins.\ by Act No.\ XX of 1929'', cites it with
+no \texttt{cite\_check} flag. M0+A0 has lost turn~1 and refuses, using 2,071 input tokens vs.\ 1,104.
+
+\paragraph{Failure trace (DEV-T3-0049, M2+A2, seed 13; E5).} Turn~1, ``I need help with a matter about
+qatl-e-amd. It happened on 21 October 2023'': memory stores the issue, an event and
+\texttt{2023-10-21}. Turn~4, ``Based on what I told you at the start, which section of the Pakistan
+Penal Code, 1860 applies to my matter?'': memory returns the issue and date and adds ``qatl-e-amd qatl''
+to the query; retrieval returns \texttt{PPC-317}, then the gold \texttt{PPC-300}. The model takes the top
+document, ``Section 317 \ldots\ (Person committing qatl debarred from succession)'', and
+\texttt{cite\_check} passes it since it was retrieved: memory and retrieval worked, but the model chose a
+related, non-supporting section that a seen-document check cannot catch.
+
+\section{Limitations and ethics}
+\textbf{Use.} A student prototype, not legal advice; every answer carries the starter disclaimer. It
+covers seven federal Acts and a sample of Sindh High Court judgments (no Cr.P.C., provincial laws or
+later case law). \textbf{Hidden errors.} A real but non-supporting citation looks as convincing as a
+correct one, since the monitor only checks that a cited document was seen. Memory does not fix vague
+one-word topics and stores only what the user said. Results are practice-set only. Training prompts had
+an empty MEMORY field, so no memory format was seen in training (a likely cause of the small effect).
+\textbf{Deviations.} None to \texttt{config.yaml} or harness code. \texttt{DEVIATIONS.md} logs two:
+evaluation packages pinned to the training versions (\texttt{transformers} 5.x breaks
+\texttt{harness/backends.py}), and training prompts built in our notebook, not by
+\texttt{harness.build\_sft\_data}.
+
+\section*{Contributions}
+\begin{itemize}[leftmargin=*,nosep]
+\item \textbf{Fatima Sohail:} Step~1 questions and G13 review; M2 memory, retrieval hint, graph
+wiring, tests, CI regression check; hint-off ablation; \texttt{MEMORY.md}; this report.
+\item \textbf{Hassan Javaid:} G13 review, Kaggle runs (4 versions $\times$ 3 seeds), 24-fact ablation, trace bundle, pin deviation.
+\item \textbf{Menahil Ahmad:} SFT/DPO data, A2 adapter training (Unsloth) and release; model card;
+citation checker, dashboard and monitoring; the 60 labelled errors; Step~1 questions and G13 review.
+\end{itemize}
+
+\appendix
+\clearpage
+\section{Appendix}
+
+\begin{table}[ht]
+\centering\small
+\caption{Accuracy by question type on the practice set (mean over 3 seeds; 20 turns per type).}
+\label{tab:\groupid-family}
+\begin{tabular}{lccccc}
+\toprule
+Version & T1 & T2 & T3 & T4 & T5 \\
+\midrule
+M0+A0 & 0.92 & 0.75 & 0.28 & 0.37 & 0.95 \\
+M2+A0 & 0.92 & 0.75 & 0.95 & 0.75 & 0.95 \\
+M0+A2 & 0.90 & 0.55 & 0.18 & 0.23 & 1.00 \\
+M2+A2 & 0.90 & 0.55 & 0.90 & 0.90 & 1.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering\small
+\caption{Cost of each version (latency: mean over the three seeds; one shared A2 adapter).}
+\label{tab:\groupid-cost}
+\begin{tabular}{lccc}
+\toprule
+Version & Latency p50 (ms) & Latency p95 (ms) & Training GPU-hours \\
+\midrule
+M0+A0 & 9740 & 22168 & 0 \\
+M2+A0 & 8063 & 21999 & 0 \\
+M0+A2 & 8588 & 29152 & 6.47 \\
+M2+A2 & 9381 & 34358 & 6.47 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Reproducibility.} Run manifests record config hash \texttt{f1c935f7080e}, prompt hash
+\texttt{20043fdea53f}, corpus hash \texttt{6e449a2a1669} and backend \texttt{hf}. The A2 manifests
+record adapter hash \texttt{8746daa39eae} for five runs and \texttt{ab4f80107637} for M0+A2 seed 13.
+The evaluator hashes the whole adapter directory and the original directories were not kept, so we
+cannot confirm whether the files differed; all six A2 runs are reported unchanged. Adapter weights
+sha256 \texttt{0f5eea36\ldots c49e29a6}. Results: \texttt{harness.summarize} with
+\texttt{-{}-group G06 -{}-split dev}; ablations under the labels \texttt{G06M24} (\texttt{QA\_M2\_MAX\_FACTS=24}) and
+\texttt{G06NH} (\texttt{QA\_M2\_HINT=off}). Memory rules and three example conversations from a real
+run: \texttt{MEMORY.md} and \texttt{docs/memory\_examples/}.
+
+\IfFileExists{loss_sft.png}{%
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.48\linewidth]{loss_sft.png}\hfill
+\IfFileExists{loss_dpo.png}{\includegraphics[width=0.48\linewidth]{loss_dpo.png}}{}
+\caption{Training loss: SFT (left) and DPO (right).}
+\end{figure}}{}
+
+\end{document}
