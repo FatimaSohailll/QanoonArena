@@ -140,7 +140,8 @@ Fill in `templates/MEMORY.md` and save it as `MEMORY.md` at the repository root.
   In your repository settings set the Actions variables `QA_GROUP` and `QA_MEMORY`.
 - **Dashboard:** compare your four versions on score, tokens, latency and ungrounded
   citations (the `.json` files in `results/` and `python -m harness.summarize` give every number).
-- **Mistakes:** label 60 failed turns in `ERRORS.csv` (template in `templates/`).
+- **Mistakes:** [ERRORS.csv](ERRORS.csv) contains 60 labeled failed turns with error
+  codes, trace IDs, and supporting evidence from the compressed dev traces.
 
 ### Step 5: run your experiments
 
