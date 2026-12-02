@@ -19,7 +19,7 @@ import agent
 from harness import common as harness_common, evaluate, summarize, trace_export
 from harness.backends import MockBackend
 
-from agent.monitoring import common, dashboard, evaluation, evaluation_report, tracer, webpage
+from agent.monitoring import common, dashboard, evaluation, evaluation_report, tracer
 
 
 class FixtureBackend(MockBackend):
@@ -59,7 +59,7 @@ class EvaluationTests(unittest.TestCase):
         self.stack.enter_context(contextlib.redirect_stdout(self.output))
         self.stack.enter_context(contextlib.redirect_stderr(self.output))
         # The page template remains the actual repository template, not fixture markup.
-        self.assertTrue((webpage.ROOT / "agent/monitoring/dashboard.html").is_file())
+        self.assertTrue(dashboard.TEMPLATE.is_file())
         (self.root / "harness").mkdir()
         (self.root / "harness/config.yaml").write_text(yaml.safe_dump(self.cfg))
         corpus = self.root / self.cfg["paths"]["corpus_dir"]
@@ -177,7 +177,7 @@ class EvaluationTests(unittest.TestCase):
         self.assertEqual([c["training_gpu_hours"] for c in costs], [0, 0, 1.5, 1.5])
         self.assertTrue((reports / "comparison_ci.png").is_file())
         self.assertIn("interaction", (reports / "harness_summary.txt").read_text())
-        html = (reports / "G06_hf_dev.html").read_text()
+        html = (self.root / "dashboard/G06_hf_dev.html").read_text()
         payload = json.loads(html.split('<script id="monitoring-data" type="application/json">')[1].split('</script>')[0])
         self.assertEqual(len(payload["traces"]), 36)
         self.assertEqual(len(payload["scores"]), 12)
@@ -187,6 +187,9 @@ class EvaluationTests(unittest.TestCase):
                 self.assertEqual(z.read(name), contents)
                 self.assertEqual((self.root / name).read_bytes(), contents)
             self.assertTrue(any(name.startswith("submission/") for name in z.namelist()))
+            self.assertIn("dashboard/G06_hf_dev.html", z.namelist())
+            self.assertIn("dashboard/G06_hf_dev.png", z.namelist())
+            self.assertIn("dashboard/G06_hf_dev.md", z.namelist())
 
     def test_secret_without_gold_has_predictions_and_no_fabricated_score(self):
         with self.assertRaisesRegex(ValueError, "require --questions"):

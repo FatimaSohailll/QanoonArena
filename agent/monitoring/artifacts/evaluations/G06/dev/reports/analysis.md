@@ -11,8 +11,12 @@ This report uses the official CSVs and manifests in [results](../../../../../../
 the [compressed dev traces](../../../../../../../submission/G06_traces_dev.jsonl.gz),
 and the reviewed annotations in [ERRORS.csv](../../../../../../../ERRORS.csv).
 It supersedes the previous report that incorrectly showed zero completed runs.
-The sibling dashboard files and `costs.json` have not been regenerated and still
-contain stale missing-run values; they are not sources for the figures below.
+The HTML, Markdown, and PNG in root-level [dashboard/](../../../../../../../dashboard/)
+have been regenerated directly from saved results with `--source results`.
+Their wrong-citation percentage uses the
+existing retrieved-source presence checker and a per-citation denominator, distinct
+from the per-turn harness ungrounded rate below. The separate `costs.json` still
+contains stale missing-run values and is not a source for this report.
 
 Each run covers the same **100 conversations**, with **241 generated turns** and
 **100 gold-labeled turns**. Across all 12 runs, this gives 2,892 generated turns and
