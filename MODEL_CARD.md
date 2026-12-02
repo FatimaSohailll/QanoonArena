@@ -120,9 +120,11 @@ for the difference cannot be established; identical A2 artifacts across all seed
 are therefore unverified. The table reports all saved runs without modifying or
 excluding them. Runtime package pins are documented in [DEVIATIONS.md](DEVIATIONS.md).
 
-The saved dashboard reports under `agent/monitoring/artifacts/` still say no runs
-were completed; they predate these results. This card uses `results/G06_*_dev_s*`
-and the official summarizer. No secret-test result files are present.
+The [static dev dashboard](dashboard/G06_hf_dev.html) is populated from `results/G06_*_dev_s*` with
+`python -m agent.monitoring.dashboard --group G06 --split dev --source results`.
+Its wrong-citation percentage uses the existing retrieved-source presence checker
+and a per-citation denominator, distinct from the per-turn harness ungrounded
+rate above. No secret-test result files are present.
 
 ## Known failure cases
 

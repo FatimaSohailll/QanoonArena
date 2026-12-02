@@ -296,6 +296,7 @@ def package(group, split):
         paths.add(receipt_path(group, receipt["version"], split, receipt["seed"]))
     report_dir = formal_dir(group, split) / "reports"
     paths.update(p for p in report_dir.rglob("*") if p.is_file())
+    paths.update(p for p in (ROOT / "dashboard").glob(f"{group}_hf_{split}.*") if p.is_file())
     destination = formal_dir(group, split) / f"{group}_{split}_evaluation.zip"
     with zipfile.ZipFile(destination, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         for path in sorted(paths):

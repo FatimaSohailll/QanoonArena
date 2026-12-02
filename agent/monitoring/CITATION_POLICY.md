@@ -36,14 +36,14 @@ comparison has established that it produces the highest composite score.
 
 The graph writes these fields into its `cite_check` trace span. The monitoring
 wrapper also includes them under `cite_flags` in each new message JSONL record
-and Langfuse metadata. The webpage's trace inspector displays them under
-**Runtime citation policy flags**. Older traces without this field display
-**Not recorded in this trace**.
+and Langfuse metadata. Inspect these fields in the recorded JSONL traces; the
+simplified dashboard shows only the aggregate four-version comparison.
 
 The dashboard's wrong-citation rate remains a separate measurement: the pure
 checker normalizes section references and checks their presence in retrieved
-documents. Its scope excludes memory-only sources, so its result can differ
-from the runtime flags. Keeping both outputs makes that distinction inspectable.
+documents (or retrieved IDs for the saved-results source). Its scope excludes
+memory-only sources, so its result can differ from the runtime flags. Both
+measurements remain available in the dashboard and raw records respectively.
 
 ## Limits
 
