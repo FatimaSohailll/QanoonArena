@@ -1,0 +1,31 @@
+{
+  "run_id": "G06NH_M2+A0_dev_s42_20261202-141903",
+  "group_id": "G06NH",
+  "config": "M2+A0",
+  "memory": "M2",
+  "adapter": "A0",
+  "seed": 42,
+  "split": "dev",
+  "config_hash": "f1c935f7080e",
+  "adapter_hash": "none",
+  "backend": "hf",
+  "prompt_hash": "20043fdea53f",
+  "corpus_hash": "6e449a2a1669",
+  "n_sessions": 100,
+  "wall_clock_s": 3005.2,
+  "python": "3.13.16",
+  "summary": {
+    "score": 51.5,
+    "accuracy": 0.54,
+    "citation_f1": 0.4708,
+    "abstain_f1": 0.5205,
+    "memory_recall": 0.025,
+    "efficiency": 1.0,
+    "tokens_per_turn": 1582.0,
+    "latency_p50_ms": 11406,
+    "latency_p95_ms": 27579,
+    "ungrounded_rate": 0.03,
+    "n_turns": 100
+  },
+  "warning": ""
+}
