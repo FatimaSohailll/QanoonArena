@@ -7,7 +7,7 @@
 | Base model | Qwen/Qwen3-4B-Instruct-2507 (from harness/config.yaml) |
 | Method | QLoRA SFT then DPO |
 | Adapter weights SHA-256 (previously reported; weights absent from this checkout) | `0f5eea36a2f6b5fcc5e1921a601dd97bd266f23f4bd1db4464195c9cc49e29a6` |
-| Evaluation manifest `adapter_hash` | `8746daa39eae` for five A2 runs; `ab4f80107637` for M0+A2 seed 13; see provenance below |
+| Evaluation manifest `adapter_hash` | Dev: `8746daa39eae` for five A2 runs, `ab4f80107637` for M0+A2 seed 13. Secret test: `0e91fb221c4f` (seed 13), `1420fd726f48` (seed 42), `00e3dc2c5c97` / `869fc4840cde` (seed 2026, M0+A2 / M2+A2). See provenance below |
 
 ## System and intended use
 
@@ -109,20 +109,47 @@ prove that the cited text supports the answer.
 
 ### Evaluation provenance and limitations
 
-All 12 manifests share config hash `f1c935f7080e`, prompt hash `20043fdea53f`, and
-corpus hash `6e449a2a1669`. A2 manifest hashes differ: M0+A2 seed 13 records
-`ab4f80107637`, while the other five A2 runs record `8746daa39eae`.
-`harness.evaluate` hashes the adapter directory, which is distinct from hashing only
-`adapter_model.safetensors`. Without the original directories/weights, the reason
-for the difference cannot be established; identical A2 artifacts across all seeds
-are therefore unverified. The table reports all saved runs without modifying or
+All 12 dev manifests and all 12 secret-test manifests share config hash `f1c935f7080e`,
+prompt hash `20043fdea53f`, and corpus hash `6e449a2a1669`. A2 manifest hashes differ:
+on dev, M0+A2 seed 13 records `ab4f80107637` while the other five A2 runs record
+`8746daa39eae`; on the secret test each seed was run on a separate Kaggle account and
+records its own value (`0e91fb221c4f` for seed 13 and `1420fd726f48` for seed 42, shared
+by M0+A2 and M2+A2; `00e3dc2c5c97` and `869fc4840cde` for seed 2026).
+`harness.evaluate` hashes every file in the adapter directory, which is distinct from
+hashing only `adapter_model.safetensors`, so a different set of non-weight files in a
+copy of the folder changes the value. Without the original directories/weights, the
+reason for each difference cannot be established; identical A2 weights across all runs
+are therefore unverified. The tables report all saved runs without modifying or
 excluding them. Runtime package pins are documented in [DEVIATIONS.md](DEVIATIONS.md).
+
+### Secret-test runs
+
+Predictions for the released secret questions are in `results/G06_*_test_s{13,42,2026}`:
+all four versions × the three fixed seeds, **hf** backend, 371 conversations and 931
+generated turns per run, written by the unchanged `harness.evaluate`. The secret file
+has no gold answers, so the evaluator writes no CSV or summary for these runs and they
+are not scored here; official scores come from the instructor's leaderboard. The trace
+bundle `submission/G06_traces_test.jsonl.gz` covers the 8 runs of seeds 13 and 42 (7,448
+turns, validated by `harness.trace_export`); the seed-2026 trace files were not
+recovered from the evaluation session, so its predictions are submitted without traces.
+
+Answers that were not valid JSON (`parse_ok = false`, error code E8), out of 931 turns:
+
+| Version | Seed 13 | Seed 42 | Seed 2026 |
+| --- | ---: | ---: | ---: |
+| M0+A0 | 2 | 2 | 3 |
+| M2+A0 | 2 | 1 | 1 |
+| M0+A2 | 37 | 34 | 35 |
+| M2+A2 | 25 | 22 | 22 |
+
+The A2 adapter produces clearly more malformed replies than the base model on the
+secret set (about 2–4% of turns versus under 0.5%).
 
 The [static dev dashboard](dashboard/G06_hf_dev.html) is populated from `results/G06_*_dev_s*` with
 `python -m agent.monitoring.dashboard --group G06 --split dev --source results`.
 Its wrong-citation percentage uses the existing retrieved-source presence checker
 and a per-citation denominator, distinct from the per-turn harness ungrounded
-rate above. No secret-test result files are present.
+rate above. The dashboard covers dev only; secret-test runs have no gold answers to score.
 
 ## Known failure cases
 
